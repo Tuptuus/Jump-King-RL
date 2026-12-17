@@ -9,9 +9,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "extract-level": "node scripts/extract-level.ts"
+    "extract-level": "node scripts/extract-level.ts",
+    "headless": "node src/headless/server.ts"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "typescript": "~6.0.3",
     "vite": "^8.3.4",
     "vitest": "^5.0.5"

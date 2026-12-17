@@ -1,6 +1,6 @@
 import { mapFromLevel } from '../core/level.ts';
 import type { GameLevel, LevelBlock, LevelSlope } from '../core/types.ts';
-import data from './jumpking.json';
+import data from './jumpking.json' with { type: 'json' };
 
 export const JUMP_KING_LEVEL = data as unknown as GameLevel;
 
