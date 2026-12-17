@@ -445,7 +445,7 @@ function createPlayer(map: MapDef, x: number, y: number): PlayerState {
   };
 }
 
-function reachesEnding(world: World): boolean {
+export function reachesEnding(world: World): boolean {
   const p = world.player;
   const ending = world.map.ending;
   if (!ending || !p.grounded || p.screen !== ending.screen) return false;

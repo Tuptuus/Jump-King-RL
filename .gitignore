@@ -23,4 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
+.venv
+__pycache__/
+*.pyc
+
 jumpking-plan.md
+/raport/*
+!/raport/projekt_uszw_179495_Gondek_Rafał.pdf
