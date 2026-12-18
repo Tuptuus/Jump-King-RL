@@ -44,11 +44,6 @@ Najważniejsze cechy:
 - wiatr: `0,1 × wave(t)` dodawane do `vx`, okres ok. 13 s zegara gry; działa w locie tylko po staniu
   na wietrznym ekranie albo po spadnięciu na niego z góry (zatrzask), nie działa na śniegu.
 
-## Plansza testowa
-
-Trzy ekrany na siatce 8 px. Kolor platformy to typ podłoża: brąz = zwykłe, błękit = lód, biel = śnieg.
-Na drugim ekranie jest skos, górny ekran jest wietrzny (wskaźnik w prawym górnym rogu).
-
 ## Mapy
 
 `src/maps/jumpking.json` zawiera hitboxy gry głównej Jump Kinga (ekrany 1–43, bez DLC) jako prostokąty,

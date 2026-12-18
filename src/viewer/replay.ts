@@ -7,6 +7,7 @@ export interface ReplayFile {
   format: 'jumpking-replays';
   version: number;
   agent?: string;
+  label?: string;
   episodes: Replay[];
 }
 

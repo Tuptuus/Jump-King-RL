@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createRng, nextInt } from '../src/core/rng.ts';
 import { createEnv, episodeReplay, resetEnv, stepEnv } from '../src/env/env.ts';
-import { MAIN_GAME_MAP, TEST_MAP } from '../src/maps/index.ts';
+import { MAIN_GAME_MAP } from '../src/maps/index.ts';
 import { parseReplayFile, simulateReplay } from '../src/viewer/replay.ts';
+import { flatMap } from './helpers.ts';
 
 function playRandom(seed: number) {
   const env = createEnv(MAIN_GAME_MAP);
@@ -32,6 +33,6 @@ describe('podgląd powtórek', () => {
     expect(() => parseReplayFile({ episodes: [] })).toThrow();
     expect(parseReplayFile({ format: 'jumpking-replays', version: 1, episodes: [] }).episodes).toEqual([]);
     const replay = episodeReplay(playRandom(6));
-    expect(() => simulateReplay(replay, TEST_MAP)).toThrow(/mapy/);
+    expect(() => simulateReplay(replay, flatMap())).toThrow(/mapy/);
   });
 });

@@ -1,14 +1,12 @@
 import './style.css';
 import { TICKS_PER_SECOND } from './core/constants.ts';
-import type { Inputs, MapDef, MoveInput, World } from './core/types.ts';
+import type { Inputs, MoveInput, World } from './core/types.ts';
 import { createWorld, placePlayer, predictJump, screenOf, standingSpot, stepWorld } from './core/world.ts';
 import { createJumpTracker } from './debug/jumpTracker.ts';
 import { createPanel, type PanelActions } from './debug/panel.ts';
 import { createKeyboard, isTextField } from './input/keyboard.ts';
-import { MAIN_GAME_MAP, TEST_MAP } from './maps/index.ts';
+import { MAIN_GAME_MAP } from './maps/index.ts';
 import { createRenderer } from './render/renderer.ts';
-
-const MAPS: MapDef[] = [MAIN_GAME_MAP, TEST_MAP];
 
 const STEP_MS = 1000 / TICKS_PER_SECOND;
 const MAX_FRAME_MS = 250;
@@ -28,7 +26,7 @@ const renderer = createRenderer(canvas, stage);
 const tracker = createJumpTracker();
 
 let seed = 1;
-let map = MAPS[0];
+const map = MAIN_GAME_MAP;
 let world: World = createWorld(map, seed);
 let paused = false;
 let pendingSteps = 0;
@@ -48,10 +46,6 @@ const actions: PanelActions = {
     replay = null;
     recording = null;
     resetWorld(nextSeed);
-  },
-  selectMap(index) {
-    map = MAPS[index];
-    actions.reset(panel.seed());
   },
   goToScreen(screen) {
     const spot = standingSpot(world, screen);
@@ -81,11 +75,7 @@ const actions: PanelActions = {
   },
 };
 
-const panel = createPanel(
-  app.querySelector<HTMLElement>('#panel')!,
-  actions,
-  MAPS.map((m) => m.name),
-);
+const panel = createPanel(app.querySelector<HTMLElement>('#panel')!, actions);
 
 function teleport(x: number, foot: number): boolean {
   if (!placePlayer(world, x, foot)) return false;

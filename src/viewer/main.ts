@@ -2,7 +2,7 @@ import '../style.css';
 import { TICKS_PER_SECOND } from '../core/constants.ts';
 import type { MapDef } from '../core/types.ts';
 import { windVelocity } from '../core/wind.ts';
-import { MAIN_GAME_MAP, TEST_MAP } from '../maps/index.ts';
+import { MAIN_GAME_MAP } from '../maps/index.ts';
 import { type Ghost, createRenderer } from '../render/renderer.ts';
 import { MODES, type Track, parseReplayFile, simulateReplay } from './replay.ts';
 
@@ -24,7 +24,7 @@ interface ReplayEntry {
 
 type CameraMode = 'best' | 'highlight' | 'manual';
 
-const MAPS: Record<string, MapDef> = { [MAIN_GAME_MAP.name]: MAIN_GAME_MAP, [TEST_MAP.name]: TEST_MAP };
+const MAPS: Record<string, MapDef> = { [MAIN_GAME_MAP.name]: MAIN_GAME_MAP };
 const AGENT_COLORS: Record<string, string> = { random: '#d9503f', heuristic: '#4fa3e0', ppo: '#5cc46a' };
 const AGENT_NAMES: Record<string, string> = { random: 'losowy', heuristic: 'heurystyczny', ppo: 'PPO' };
 const COLORS = ['#e0a84f', '#b07ce0', '#e06fb0', '#d9d24f', '#4fd9c8'];
@@ -118,8 +118,8 @@ function maxLength(): number {
   return max;
 }
 
-function agentLabel(path: string, agent: string | undefined): string {
-  const folder = path.split('/').slice(-2, -1)[0] ?? path;
+function agentLabel(path: string, agent: string | undefined, label: string | undefined): string {
+  const folder = label ?? path.split('/').slice(-2, -1)[0] ?? path;
   const shown = agent ? (AGENT_NAMES[agent] ?? agent) : '';
   return shown ? `${shown} (${folder})` : folder;
 }
@@ -150,7 +150,7 @@ async function loadReplays(name: string, data: unknown, auto = false, add = fals
     else if (auto) sources = sources.filter((s) => !s.auto);
     map = fileMap;
     const color = pickColor(file.agent);
-    sources.push({ id: nextId++, name, agent: agentLabel(name, file.agent), color, visible: true, auto, tracks });
+    sources.push({ id: nextId++, name, agent: agentLabel(name, file.agent, file.label), color, visible: true, auto, tracks });
     frame = 0;
     playing = true;
     setMessage(`${add ? 'Dodano do porównania' : 'Wczytano'} ${name}: ${tracks.length} epizodów.`);

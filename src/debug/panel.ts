@@ -5,7 +5,6 @@ import type { JumpStats } from './jumpTracker.ts';
 
 export interface PanelActions {
   reset(seed: number): void;
-  selectMap(index: number): void;
   goToScreen(screen: number): void;
   togglePause(): void;
   step(): void;
@@ -73,7 +72,7 @@ interface LogEntry {
   count: number;
 }
 
-export function createPanel(root: HTMLElement, actions: PanelActions, maps: string[]): Panel {
+export function createPanel(root: HTMLElement, actions: PanelActions): Panel {
   const options: PanelOptions = { showTrajectory: true, showLastPath: true, showHitbox: false };
   const entries: LogEntry[] = [];
 
@@ -91,7 +90,6 @@ export function createPanel(root: HTMLElement, actions: PanelActions, maps: stri
         <button data-action="record">Nagrywaj</button>
         <button data-action="replay">Odtwórz</button>
       </div>
-      <label class="row">Mapa <select id="map">${maps.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label>
       <div class="row">Ekran <input type="number" id="screen" value="1" min="1" step="1">
         <button class="inline" data-action="goto">Przenieś</button></div>
       <label class="row">Ziarno <input type="number" id="seed" value="1" step="1"></label>
@@ -124,11 +122,6 @@ export function createPanel(root: HTMLElement, actions: PanelActions, maps: stri
   };
   screenInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') goToScreen();
-  });
-  const mapSelect = root.querySelector<HTMLSelectElement>('#map')!;
-  mapSelect.addEventListener('change', () => {
-    actions.selectMap(Number(mapSelect.value));
-    mapSelect.blur();
   });
   const stateEl = root.querySelector<HTMLPreElement>('#state')!;
   const jumpEl = root.querySelector<HTMLPreElement>('#jump')!;

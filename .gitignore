@@ -25,6 +25,8 @@ dist-ssr
 
 .venv
 __pycache__/
+/results/runs/*/checkpoints/
+/results/runs/_*
 *.pyc
 
 jumpking-plan.md

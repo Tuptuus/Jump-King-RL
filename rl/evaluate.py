@@ -47,6 +47,14 @@ class PPOAgent:
         return int(action)
 
 
+def run_config(model_path: Path) -> dict[str, Any]:
+    for folder in (model_path.parent, model_path.parent.parent):
+        path = folder / "run.json"
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8")).get("env_config", {})
+    return {}
+
+
 def end_reason(terminated: bool, info: dict[str, Any], config: dict[str, Any]) -> str:
     if terminated:
         return "goal"
@@ -107,6 +115,8 @@ def main() -> None:
     args = parser.parse_args()
 
     config = json.loads(args.config)
+    if args.agent == "ppo" and args.model:
+        config = {**run_config(Path(args.model)), **config}
     env = JumpKingEnv(config=config)
     levels, nearby = env.config["jumpLevels"], env.config["nearbyPlatforms"]
     if args.agent == "ppo":

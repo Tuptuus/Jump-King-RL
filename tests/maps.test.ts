@@ -3,7 +3,7 @@ import { CI_COLL, T_ICE, T_SLOPE_TL, T_SOLID, checkCollision } from '../src/core
 import { createRng, nextFloat, nextInt } from '../src/core/rng.ts';
 import type { Inputs, MoveInput, World } from '../src/core/types.ts';
 import { createWorld, placePlayer, screenOf, standingSpot, stepWorld } from '../src/core/world.ts';
-import { JUMP_KING_LEVEL, MAIN_GAME_MAP, TEST_MAP } from '../src/maps/index.ts';
+import { JUMP_KING_LEVEL, MAIN_GAME_MAP } from '../src/maps/index.ts';
 import { IDLE, foot, makeMap, makeWorld, run } from './helpers.ts';
 
 describe('budowa mapy', () => {
@@ -103,14 +103,6 @@ describe('Jump King', () => {
     }
     expect(tested).toBeGreaterThan(300);
     expect(landed / tested).toBeGreaterThan(0.95);
-  });
-});
-
-describe('plansza testowa', () => {
-  it('postać startuje na podłodze', () => {
-    const world = makeWorld(TEST_MAP);
-    expect(world.player.grounded).toBe(true);
-    expect(foot(world)).toBe(328);
   });
 });
 

@@ -3,11 +3,11 @@ import { actionCount } from '../env/actions.ts';
 import type { EnvConfig } from '../env/config.ts';
 import { type Env, createEnv, episodeReplay, resetEnv, stepEnv } from '../env/env.ts';
 import { observationSize } from '../env/observation.ts';
-import { MAIN_GAME_MAP, TEST_MAP } from '../maps/index.ts';
+import { MAIN_GAME_MAP } from '../maps/index.ts';
 
 export const PROTOCOL_VERSION = 1;
 
-const MAPS: Record<string, MapDef> = { main: MAIN_GAME_MAP, test: TEST_MAP };
+const MAPS: Record<string, MapDef> = { main: MAIN_GAME_MAP };
 
 export type Request =
   | { cmd: 'init'; map?: string; config?: Partial<EnvConfig> }
