@@ -1,5 +1,5 @@
-import { SCREEN_H, SCREEN_W, SNOW_MIN_POWER, WIND_STRENGTH } from '../core/constants.ts';
-import type { Platform, PlayerState, Point, SurfaceType, World } from '../core/types.ts';
+import { PLAYER_H, PLAYER_W, SCREEN_H, SCREEN_W, SNOW_MIN_POWER, WIND_STRENGTH } from '../core/constants.ts';
+import type { MapDef, Platform, PlayerMode, Point, SurfaceType, World } from '../core/types.ts';
 import { chargeRatio, heightOf, screenTop } from '../core/world.ts';
 
 export interface RenderView {
@@ -9,9 +9,42 @@ export interface RenderView {
   status: string;
 }
 
+export interface Figure {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  mode: PlayerMode;
+  facing: number;
+  charging: boolean;
+  surface: SurfaceType | null;
+}
+
+export interface Ghost {
+  x: number;
+  y: number;
+  mode: PlayerMode;
+  facing: number;
+  charge: number;
+  color: string;
+  alpha: number;
+  outline: boolean;
+}
+
+export interface Scene {
+  map: MapDef;
+  cam: number;
+  tick: number;
+  wind: number;
+  ghosts: Ghost[];
+  hud: string;
+  status: string;
+}
+
 export interface Renderer {
   resize(): void;
   draw(world: World, view: RenderView): void;
+  drawScene(scene: Scene): void;
   toWorld(clientX: number, clientY: number): Point;
 }
 
@@ -56,13 +89,9 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
     canvas.height = Math.round(VIEW_H * pixelScale);
   }
 
-  function draw(world: World, view: RenderView): void {
-    const map = world.map;
-    const p = world.player;
-    const cam = p.screen;
+  function beginScreen(map: MapDef, cam: number, wind: number, goalLit: boolean): number {
     const camY = screenTop(cam);
     lastCamY = camY;
-
     ctx.setTransform(pixelScale, 0, 0, pixelScale, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = `hsl(${225 - cam * 18}, 28%, ${13 + (cam % 5) * 2}%)`;
@@ -71,14 +100,13 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
     ctx.save();
     ctx.translate(0, -camY);
 
-    const windy = map.wind[cam] ?? false;
-    if (windy) {
-      ctx.fillStyle = `rgba(140, 180, 255, ${0.04 + 0.08 * Math.abs(world.wind / WIND_STRENGTH)})`;
+    if (map.wind[cam]) {
+      ctx.fillStyle = `rgba(140, 180, 255, ${0.04 + 0.08 * Math.abs(wind / WIND_STRENGTH)})`;
       ctx.fillRect(0, camY, VIEW_W, VIEW_H);
     }
 
     if (map.ending && map.ending.screen === cam) {
-      ctx.fillStyle = world.reachedGoal ? 'rgba(255, 215, 90, 0.3)' : 'rgba(255, 215, 90, 0.1)';
+      ctx.fillStyle = goalLit ? 'rgba(255, 215, 90, 0.3)' : 'rgba(255, 215, 90, 0.1)';
       ctx.fillRect(map.ending.x, camY, VIEW_W - map.ending.x, VIEW_H);
     }
 
@@ -93,6 +121,49 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
       ctx.fillStyle = c.edge;
       ctx.fillRect(plat.x, plat.y, plat.w, 2);
     }
+    return camY;
+  }
+
+  function drawScene(scene: Scene): void {
+    const { map, cam } = scene;
+    const camY = beginScreen(map, cam, scene.wind, false);
+    const top = camY - PLAYER_H;
+    const bottom = camY + VIEW_H;
+    for (const g of scene.ghosts) {
+      if (g.y < top || g.y > bottom) continue;
+      const figure: Figure = {
+        x: g.x,
+        y: g.y,
+        w: PLAYER_W,
+        h: PLAYER_H,
+        mode: g.mode,
+        facing: g.facing,
+        charging: g.charge > 0,
+        surface: null,
+      };
+      ctx.globalAlpha = g.alpha;
+      drawPlayer(figure, g.charge, g.color);
+      if (g.outline) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(g.x - 1.5, g.y - 4.5, PLAYER_W + 3, PLAYER_H + 6);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (map.wind[cam]) drawWind(scene.tick, scene.wind, camY);
+    else lastTick = scene.tick;
+    ctx.restore();
+    drawTopBar(scene.hud, scene.status);
+    if (map.wind.some(Boolean)) drawWindGauge(scene.wind);
+  }
+
+  function draw(world: World, view: RenderView): void {
+    const map = world.map;
+    const p = world.player;
+    const cam = p.screen;
+    const camY = beginScreen(map, cam, world.wind, world.reachedGoal);
+    const windy = map.wind[cam] ?? false;
 
     if (view.lastPath.length > 1) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
@@ -109,7 +180,7 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
     });
 
     drawPlayer(p, chargeRatio(world));
-    if (windy) drawWind(world, camY);
+    if (windy) drawWind(world.tick, world.wind, camY);
     else lastTick = world.tick;
 
     if (view.showHitbox) {
@@ -122,10 +193,10 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
     drawHud(world, cam + 1, map.screens, view.status);
   }
 
-  function drawWind(world: World, camY: number): void {
-    const ticks = Math.min(Math.max(world.tick - lastTick, 0), 10);
-    lastTick = world.tick;
-    const strength = world.wind / WIND_STRENGTH;
+  function drawWind(tick: number, wind: number, camY: number): void {
+    const ticks = Math.min(Math.max(tick - lastTick, 0), 10);
+    lastTick = tick;
+    const strength = wind / WIND_STRENGTH;
     const dir = Math.sign(strength);
     const mag = Math.abs(strength);
 
@@ -177,13 +248,13 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
     ctx.fill();
   }
 
-  function drawPlayer(p: PlayerState, charge: number): void {
+  function drawPlayer(p: Figure, charge: number, color?: string): void {
     const x = Math.trunc(p.x);
     const squash = Math.round(charge * 5) + (p.mode === 'splat' ? 8 : 0);
     const y = Math.trunc(p.y) + squash;
     const h = p.h - squash;
 
-    ctx.fillStyle = p.mode === 'splat' ? '#8c3b31' : '#d9503f';
+    ctx.fillStyle = color ?? (p.mode === 'splat' ? '#8c3b31' : '#d9503f');
     ctx.fillRect(x, y, p.w, h);
     ctx.fillStyle = '#f2c14e';
     ctx.fillRect(x + 3, y - 3, p.w - 6, 3);
@@ -206,38 +277,13 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
     }
   }
 
-  function drawHud(world: World, screen: number, screens: number, status: string): void {
+  function drawTopBar(text: string, status: string): void {
     ctx.font = '10px ui-monospace, monospace';
     ctx.textBaseline = 'top';
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
     ctx.fillRect(0, 0, VIEW_W, 16);
     ctx.fillStyle = '#e6e9ef';
-    const best = Math.round(world.maxHeight);
-    ctx.fillText(`ekran ${screen}/${screens}   wys. ${heightOf(world)}   maks. ${best}`, 4, 3);
-
-    if (world.map.wind.some(Boolean)) {
-      const s = world.wind / WIND_STRENGTH;
-      const cx = VIEW_W - 50;
-      const cy = 8;
-      ctx.fillText('wiatr', cx - 44, 3);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(cx - 30, cy - 4, 60, 8);
-      if (s !== 0) {
-        const len = s * 28;
-        ctx.fillStyle = '#9cc4ff';
-        ctx.fillRect(Math.min(cx, cx + len), cy - 2, Math.abs(len), 4);
-        const tip = cx + len;
-        const dir = Math.sign(len);
-        ctx.beginPath();
-        ctx.moveTo(tip + dir * 4, cy);
-        ctx.lineTo(tip, cy - 4);
-        ctx.lineTo(tip, cy + 4);
-        ctx.closePath();
-        ctx.fill();
-      }
-    }
-
+    ctx.fillText(text, 4, 3);
     if (status) {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
       const w = ctx.measureText(status).width + 10;
@@ -245,6 +291,35 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
       ctx.fillStyle = '#ffd166';
       ctx.fillText(status, (VIEW_W - w) / 2 + 5, 25);
     }
+  }
+
+  function drawWindGauge(wind: number): void {
+    const s = wind / WIND_STRENGTH;
+    const cx = VIEW_W - 50;
+    const cy = 8;
+    ctx.fillStyle = '#e6e9ef';
+    ctx.fillText('wiatr', cx - 44, 3);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(cx - 30, cy - 4, 60, 8);
+    if (s === 0) return;
+    const len = s * 28;
+    ctx.fillStyle = '#9cc4ff';
+    ctx.fillRect(Math.min(cx, cx + len), cy - 2, Math.abs(len), 4);
+    const tip = cx + len;
+    const dir = Math.sign(len);
+    ctx.beginPath();
+    ctx.moveTo(tip + dir * 4, cy);
+    ctx.lineTo(tip, cy - 4);
+    ctx.lineTo(tip, cy + 4);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawHud(world: World, screen: number, screens: number, status: string): void {
+    const best = Math.round(world.maxHeight);
+    drawTopBar(`ekran ${screen}/${screens}   wys. ${heightOf(world)}   maks. ${best}`, status);
+    if (world.map.wind.some(Boolean)) drawWindGauge(world.wind);
 
     if (world.reachedGoal) {
       ctx.font = 'bold 20px ui-monospace, monospace';
@@ -255,5 +330,5 @@ export function createRenderer(canvas: HTMLCanvasElement, container: HTMLElement
   }
 
   resize();
-  return { resize, draw, toWorld };
+  return { resize, draw, drawScene, toWorld };
 }

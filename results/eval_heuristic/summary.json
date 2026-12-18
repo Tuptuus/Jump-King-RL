@@ -1,0 +1,62 @@
+{
+  "agent": "heuristic",
+  "model": null,
+  "seed": 1000,
+  "config": {
+    "jumpLevels": 12,
+    "waitFrames": 10,
+    "walkFrames": 8,
+    "goalReward": 10,
+    "stepCost": 0.01,
+    "gamma": 0.99,
+    "reward": "progress",
+    "maxDecisions": 2000,
+    "noProgressLimit": 200,
+    "maxMacroFrames": 1200,
+    "nearbyPlatforms": 5,
+    "fallThreshold": 26,
+    "start": "bottom"
+  },
+  "seconds": 7.0,
+  "episodes": 50,
+  "success_rate": 0.0,
+  "return": {
+    "mean": -1.276667,
+    "std": 0.0,
+    "min": -1.276667,
+    "max": -1.276667
+  },
+  "decisions": {
+    "mean": 361.0,
+    "std": 0.0,
+    "min": 361.0,
+    "max": 361.0
+  },
+  "falls": {
+    "mean": 11.0,
+    "std": 0.0,
+    "min": 11.0,
+    "max": 11.0
+  },
+  "lost_height": {
+    "mean": 3496.0,
+    "std": 0.0,
+    "min": 3496.0,
+    "max": 3496.0
+  },
+  "best_height": {
+    "mean": 872.0,
+    "std": 0.0,
+    "min": 872.0,
+    "max": 872.0
+  },
+  "max_screen": {
+    "mean": 3.0,
+    "std": 0.0,
+    "min": 3.0,
+    "max": 3.0
+  },
+  "end_reasons": {
+    "no_progress": 50
+  }
+}

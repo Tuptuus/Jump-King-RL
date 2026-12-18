@@ -79,6 +79,7 @@ export function createPanel(root: HTMLElement, actions: PanelActions, maps: stri
 
   root.innerHTML = `
     <h1>Jump King – prototyp</h1>
+    <p class="hint"><a href="/viewer.html">Podgląd powtórek agentów →</a></p>
     <section>
       <h2>Sterowanie</h2>
       <div class="buttons">

@@ -65,6 +65,7 @@ export interface Env {
   stats: EpisodeStats;
   noProgress: number;
   done: boolean;
+  onFrame: ((world: World) => void) | null;
 }
 
 export function createEnv(map: MapDef, config: Partial<EnvConfig> = {}): Env {
@@ -78,6 +79,7 @@ export function createEnv(map: MapDef, config: Partial<EnvConfig> = {}): Env {
     stats: emptyStats(),
     noProgress: 0,
     done: true,
+    onFrame: null,
   };
 }
 
@@ -190,6 +192,7 @@ function rewardFor(
 
 function advance(env: Env, input: Inputs): void {
   stepWorld(env.world, input);
+  env.onFrame?.(env.world);
   env.stats.frames++;
   for (const event of env.world.events) {
     if (event.type === 'fall') env.stats.screensLost += event.value ?? 1;

@@ -145,6 +145,54 @@ select {
   padding: 2px 4px;
 }
 
+.panel a {
+  color: var(--accent);
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.file-row span:last-of-type {
+  flex: 1;
+}
+
+.file-row button.inline,
+.row button.inline {
+  padding: 2px 8px;
+  background: #222837;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font: inherit;
+  flex: none;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex: none;
+}
+
+.seek {
+  width: 100%;
+  margin: 4px 0;
+}
+
 @media (max-width: 900px) {
   .layout {
     grid-template-columns: 1fr;
